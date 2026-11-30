@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการแจ้ง - ระบบแจ้งปัญหา</title>
+    <link rel="icon" type="image/png" href="image/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="historyreport.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- เมนูด้านบน -->
+    <header class="navbar">
+        <div class="nav-left">
+            <nav class="nav-links">
+                <a href="user-dashboard.html">หน้าแรก</a>
+                <a href="report.html">แจ้งปัญหา</a>
+                <a href="status.html">ติดตามสถานะ</a>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <div class="user-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="user-badge">
+                username
+            </div>
+            <i class="fa-solid fa-chevron-down dropdown-icon" id="profileDropdownBtn"></i>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="historyreport.html" class="dropdown-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการแจ้ง
+                </a>
+                <a href="index.html" class="dropdown-item">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลักหน้าประวัติการแจ้ง -->
+    <main class="main-container">
+        <div class="history-container">
+            <div class="history-header">
+                <h2 class="page-title">ประวัติการแจ้งปัญหาซ่อมแซม</h2>
+
+                <!-- ตัวกรองดูเฉพาะสถานะ -->
+                <div class="filter-tabs">
+                    <button class="filter-btn active" onclick="filterHistory('all', this)">ทั้งหมด</button>
+                    <button class="filter-btn" onclick="filterHistory(1, this)">รับเรื่อง</button>
+                    <button class="filter-btn" onclick="filterHistory(2, this)">กำลังดำเนินการ</button>
+                    <button class="filter-btn" onclick="filterHistory(3, this)">เสร็จสิ้น</button>
+                </div>
+            </div>
+
+            <!-- กล่องแสดงรายการประวัติ -->
+            <div id="history-list" class="history-list"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

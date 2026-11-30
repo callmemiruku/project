@@ -1,0 +1,211 @@
+/* จัดโครงสร้างหลักให้กว้าง 850px เท่ากับ .form-card ของหน้าแจ้งปัญหา */
+.status-container {
+    width: 100%;
+    max-width: 850px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 500;
+    margin-bottom: 40px;
+    color: #000;
+}
+
+/* แถบแสดงสถานะ (Stepper) */
+.stepper-wrapper {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 55px;
+    position: relative;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.stepper-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.stepper-item::before {
+    position: absolute;
+    content: "";
+    border-bottom: 7px solid #bdbdbd;
+    width: 100%;
+    top: 25px;
+    left: -50%;
+    z-index: 2;
+}
+
+.stepper-item::after {
+    position: absolute;
+    content: "";
+    border-bottom: 7px solid #bdbdbd;
+    width: 100%;
+    top: 25px;
+    left: 50%;
+    z-index: 2;
+}
+
+.stepper-item:first-child::before {
+    content: none;
+}
+
+.stepper-item:last-child::after {
+    content: none;
+}
+
+.step-counter {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #bdbdbd;
+    color: white;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.step-name {
+    font-size: 16px;
+    color: #222;
+}
+
+/* สถานะที่ผ่านแล้ว (สีเหลือง) */
+.stepper-item.completed .step-counter {
+    background-color: #ffd54f;
+}
+
+.stepper-item.completed::before {
+    border-bottom: 7px solid #ffd54f;
+}
+
+/* ส่วนรายละเอียดปัญหาและรูปภาพ */
+.issue-detail-section {
+    display: flex;
+    gap: 30px;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.detail-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.detail-label {
+    font-size: 16px;
+    font-weight: 400;
+    color: #000;
+    margin-bottom: -5px;
+}
+
+/* ช่องกรอกข้อมูลสไตล์เดียวกับหน้าแจ้งปัญหา */
+.status-input {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1.5px solid #333;
+    border-radius: 15px;
+    height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+    color: #000;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.status-textarea {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1.5px solid #333;
+    border-radius: 15px;
+    padding: 15px 20px;
+    font-size: 15px;
+    color: #000;
+    min-height: 115px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.status-input:focus,
+.status-textarea:focus {
+    border-color: #2da2a8;
+}
+
+.status-input::placeholder,
+.status-textarea::placeholder {
+    color: #cccccc;
+}
+
+/* พื้นที่แสดงรูปภาพ 1-3 รูป */
+.detail-right {
+    width: 280px;
+    flex-shrink: 0;
+}
+
+.issue-images-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.issue-images-grid.single-img .issue-image-box {
+    width: 230px;
+    height: 195px;
+}
+
+.issue-image-box {
+    width: 130px;
+    height: 110px;
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: #ddd;
+    border: 1.5px solid #333;
+}
+
+.issue-image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ล็อกช่องข้อความไม่ให้ผู้ใช้แก้ไขได้ */
+.readonly-field {
+    cursor: default;
+    user-select: text;
+    background-color: #ffffff;
+}
+
+.readonly-field:focus {
+    border-color: #333;
+}
+
+.status-textarea.readonly-field {
+    resize: none;
+}
+
+/* รองรับหน้าจอมือถือ */
+@media screen and (max-width: 768px) {
+    .issue-detail-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .detail-right {
+        width: 100%;
+    }
+    .issue-images-grid {
+        justify-content: flex-start;
+    }
+}

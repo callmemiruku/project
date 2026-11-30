@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบรับแจ้งและติดตามสถานะปัญหาซ่อมแซมภายในคณะบริหารธุรกิจ มทร.พระนคร</title>
+    <link rel="icon" type="image/png" href="image/logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        eng: ['Inter', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            teal: '#34989E',
+                            tealDark: '#26787D',
+                            tealLight: '#EBF6F7',
+                            blue: '#4A96C2',
+                            blueHover: '#3A82AC',
+                            bg: '#F4F7F8',
+                            navy: '#1E293B',
+                            slate: '#334155'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(52, 152, 158, 0.12)',
+                        'card': '0 20px 50px -15px rgba(15, 23, 42, 0.08)',
+                        'btn': '0 4px 14px 0 rgba(74, 150, 194, 0.35)',
+                        'teal-btn': '0 4px 14px 0 rgba(52, 152, 158, 0.35)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7F8;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        
+        .view-section {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .view-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .view-active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .input-pill:focus-within {
+            border-color: #34989E;
+            box-shadow: 0 0 0 3px rgba(52, 152, 158, 0.15);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 md:p-10 antialiased selection:bg-brand-teal selection:text-white">
+
+    <!-- Background Decorative Elements -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-brand-teal/5 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="relative z-10 w-full max-w-5xl mx-auto">
+
+        <!-- VIEW 1: หน้าแรกเลือกบทบาท -->
+        <section id="view-role" class="view-active flex-col items-center justify-center min-h-[75vh] w-full bg-white/80 backdrop-blur-md rounded-3xl shadow-card border border-white p-8 sm:p-12 md:p-16 text-center">
+            <div class="mb-7 animate-float">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-brand-teal rounded-[26px] flex items-center justify-center shadow-teal-btn mx-auto transition-transform duration-300 hover:scale-105">
+                    <svg class="w-14 h-14 sm:w-16 sm:h-16 text-white" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 29L32 13L52 29" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M17 25.5V48C17 49.6569 18.3431 51 20 51H44C45.6569 51 47 49.6569 47 48V25.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M18 29L32 18L46 29" stroke="white" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M32 43.5C32 43.5 23.5 38.2 23.5 32.5C23.5 29.8 25.6 27.8 28.2 27.8C29.8 27.8 31.2 28.6 32 29.8C32.8 28.6 34.2 27.8 35.8 27.8C38.4 27.8 40.5 29.8 40.5 32.5C40.5 38.2 32 43.5 32 43.5Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="max-w-xl mx-auto mb-10">
+                <h1 class="text-2xl sm:text-3xl md:text-[32px] font-bold text-brand-teal tracking-tight leading-snug">
+                    ระบบรับแจ้งและติดตามสถานะปัญหาซ่อมแซมภายในคณะบริหารธุรกิจ
+                </h1>
+                <p class="text-xl sm:text-2xl md:text-[26px] font-semibold text-brand-teal/90 mt-1">
+                    มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร
+                </p>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 font-normal">
+                    กรุณาเลือกประเภทผู้ใช้งานเพื่อเข้าสู่ระบบ
+                </p>
+            </div>
+
+            <div class="w-full max-w-xs sm:max-w-[300px] flex flex-col gap-4 mx-auto">
+                <button onclick="switchView('view-user-login')" 
+                    class="group w-full py-3.5 px-6 bg-brand-blue hover:bg-brand-blueHover active:scale-[0.98] text-white font-semibold text-lg rounded-full shadow-btn transition-all duration-200 flex items-center justify-center gap-3 cursor-pointer">
+                    <svg class="w-5 h-5 text-white/90 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span>ผู้ใช้งาน</span>
+                </button>
+
+                <button onclick="switchView('view-staff-login')" 
+                    class="group w-full py-3.5 px-6 bg-brand-blue hover:bg-brand-blueHover active:scale-[0.98] text-white font-semibold text-lg rounded-full shadow-btn transition-all duration-200 flex items-center justify-center gap-3 cursor-pointer">
+                    <svg class="w-5 h-5 text-white/90 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span>เจ้าหน้าที่</span>
+                </button>
+            </div>
+
+            <div class="mt-12 text-xs text-slate-400">
+                คณะบริหารธุรกิจ มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร (RMUTP)
+            </div>
+        </section>
+
+        <!-- VIEW 2: หน้าเข้าสู่ระบบสำหรับ "ผู้ใช้งาน" -->
+        <section id="view-user-login" class="view-hidden flex-col w-full bg-white rounded-3xl shadow-card border border-slate-100 overflow-hidden">
+            <div class="px-6 pt-6 sm:px-10 sm:pt-8 flex items-center justify-between">
+                <button onclick="switchView('view-role')" 
+                    class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-brand-teal bg-slate-50 hover:bg-brand-tealLight px-4 py-2 rounded-full transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    <span>ย้อนกลับ</span>
+                </button>
+
+                <span class="text-xs font-medium text-brand-teal bg-brand-tealLight px-3.5 py-1.5 rounded-full">
+                    สำหรับนักศึกษา / บุคลากรทั่วไป
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 md:p-12 lg:py-12">
+                <div class="lg:col-span-6 flex flex-col items-center justify-center p-4">
+                    <div class="w-full max-w-[340px] sm:max-w-[380px] animate-float">
+                        <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-sm">
+                            <g transform="translate(85, 85)">
+                                <path d="M55 12L60 22C63.5 23 66.8 24.4 69.8 26.2L80 22L88 30L83.8 40.2C85.6 43.2 87 46.5 88 50L98 55V67L88 72C87 75.5 85.6 78.8 83.8 81.8L88 92L80 100L69.8 95.8C66.8 97.6 63.5 99 60 100L55 110H43L38 100C34.5 99 31.2 97.6 28.2 95.8L18 100L10 92L14.2 81.8C12.4 78.8 11 75.5 10 72L0 67V55L10 50C11 46.5 12.4 43.2 14.2 40.2L10 30L18 22L28.2 26.2C31.2 24.4 34.5 23 38 22L43 12H55Z" fill="white" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+                                <circle cx="49" cy="61" r="18" fill="#F4F7F8" stroke="#1E293B" stroke-width="2.2"/>
+                            </g>
+                            <rect x="178" y="64" width="142" height="196" rx="14" fill="#34989E"/>
+                            <rect x="168" y="56" width="142" height="196" rx="14" fill="white" stroke="#1E293B" stroke-width="2.5"/>
+                            <path d="M212 46C212 41.5817 215.582 38 220 38H258C262.418 38 266 41.5817 266 46V62H212V46Z" fill="#34989E" stroke="#1E293B" stroke-width="2.5"/>
+                            <circle cx="239" cy="48" r="3.5" fill="white"/>
+                            <path d="M239 82L273 140H205L239 82Z" fill="#34989E" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="236.5" y="102" width="5" height="19" rx="2.5" fill="#1E293B"/>
+                            <circle cx="239" cy="129" r="3" fill="#1E293B"/>
+                            <line x1="195" y1="158" x2="283" y2="158" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="195" y1="170" x2="283" y2="170" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="210" y1="182" x2="283" y2="182" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="225" y1="194" x2="283" y2="194" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M46 218L95 142H210L162 218H46Z" fill="white" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+                            <line x1="98" y1="156" x2="188" y2="156" stroke="#34989E" stroke-width="2.2" stroke-linecap="round"/>
+                            <line x1="90" y1="168" x2="180" y2="168" stroke="#34989E" stroke-width="2.2" stroke-linecap="round"/>
+                            <line x1="82" y1="180" x2="172" y2="180" stroke="#34989E" stroke-width="2.2" stroke-linecap="round"/>
+                            <line x1="74" y1="192" x2="164" y2="192" stroke="#34989E" stroke-width="2.2" stroke-linecap="round"/>
+                            <line x1="66" y1="204" x2="156" y2="204" stroke="#34989E" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M210 142C225 162 232 205 262 232H174C152 215 156 185 162 218L210 142Z" fill="#34989E" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M186 180H225" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M180 192H232" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M176 204H240" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M175 216H248" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                            <g transform="translate(135, 32) rotate(-14)">
+                                <rect x="0" y="0" width="18" height="14" rx="3" fill="#34989E" stroke="#1E293B" stroke-width="2.2"/>
+                                <rect x="0" y="14" width="18" height="7" fill="white" stroke="#1E293B" stroke-width="2.2"/>
+                                <rect x="0" y="21" width="18" height="72" fill="#34989E" stroke="#1E293B" stroke-width="2.2"/>
+                                <line x1="6" y1="21" x2="6" y2="93" stroke="#1E293B" stroke-width="1.5"/>
+                                <line x1="12" y1="21" x2="12" y2="93" stroke="#1E293B" stroke-width="1.5"/>
+                                <path d="M0 93L9 114L18 93H0Z" fill="white" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+                                <path d="M6 107L9 114L12 107H6Z" fill="#1E293B"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 w-full max-w-md mx-auto">
+                    <div class="text-center mb-7">
+                        <h2 class="font-eng text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-wide">
+                            WELCOME !
+                        </h2>
+                        <p class="font-eng text-base sm:text-lg font-semibold text-slate-700 mt-1">
+                            Sign in to your Account
+                        </p>
+                    </div>
+
+                    <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-4">
+                        <div class="input-pill flex items-center bg-white border border-slate-300 rounded-full px-5 py-3.5 transition-all">
+                            <svg class="w-5 h-5 text-slate-400 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            <input type="email" id="userEmail" required placeholder="อีเมลมหาวิทยาลัย (เช่น name@rmutp.ac.th)" 
+                                class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base focus:outline-none">
+                        </div>
+
+                        <div class="input-pill flex items-center bg-white border border-slate-300 rounded-full px-5 py-3.5 transition-all">
+                            <svg class="w-5 h-5 text-slate-400 mr-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            <input type="password" id="userPassword" required placeholder="รหัสผ่าน (Password)" 
+                                class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base focus:outline-none">
+                            <button type="button" onclick="togglePassword('userPassword', this)" class="text-slate-400 hover:text-slate-600 focus:outline-none ml-2" aria-label="แสดงรหัสผ่าน">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="text-center pt-1">
+                            <button type="button" onclick="openModal('forgotModal')" class="font-eng text-sm text-slate-700 hover:text-brand-teal font-medium transition-colors cursor-pointer">
+                                Forgot Password?
+                            </button>
+                        </div>
+
+                        <div class="pt-3">
+                            <button type="submit" 
+                                class="font-eng w-full py-3.5 px-6 bg-brand-teal hover:bg-brand-tealDark active:scale-[0.98] text-white font-bold text-sm tracking-wider rounded-full shadow-teal-btn transition-all cursor-pointer">
+                                SIGN IN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: หน้าเข้าสู่ระบบสำหรับ "เจ้าหน้าที่" -->
+        <section id="view-staff-login" class="view-hidden flex-col w-full bg-white rounded-3xl shadow-card border border-slate-200/80 overflow-hidden">
+            <div class="px-6 pt-6 sm:px-10 sm:pt-8 flex items-center justify-between border-b border-slate-100 pb-4">
+                <button onclick="switchView('view-role')" 
+                    class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-brand-teal bg-slate-100 hover:bg-brand-tealLight px-4 py-2 rounded-full transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    <span>ย้อนกลับ</span>
+                </button>
+
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>สำหรับเจ้าหน้าที่</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <div class="lg:col-span-5 bg-gradient-to-br from-slate-800 via-slate-900 to-[#163A3D] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#34989E 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 bg-brand-teal/20 border border-brand-teal/40 text-teal-200 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            <span>RESTRICTED ACCESS</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold leading-snug text-white">
+                            ระบบรับแจ้งและติดตามสถานะปัญหาซ่อมแซมสำหรับเจ้าหน้าที่
+                        </h3>
+                        <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                            ตรวจสอบสถานะคำร้อง รับมอบหมายงานซ่อมบำรุง และบริหารจัดการความปลอดภัยภายในอาคารคณะบริหารธุรกิจ มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 my-8 flex justify-center animate-float">
+                        <svg viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full max-w-[270px] h-auto">
+                            <rect x="24" y="24" width="230" height="152" rx="14" fill="#1E293B" stroke="#34989E" stroke-width="2.5"/>
+                            <circle cx="42" cy="40" r="3.5" fill="#EF4444"/>
+                            <circle cx="54" cy="40" r="3.5" fill="#F59E0B"/>
+                            <circle cx="66" cy="40" r="3.5" fill="#10B981"/>
+                            <line x1="24" y1="54" x2="254" y2="54" stroke="#334155" stroke-width="2"/>
+                            <rect x="40" y="68" width="58" height="36" rx="6" fill="#34989E" fill-opacity="0.25" stroke="#34989E" stroke-width="1.5"/>
+                            <rect x="48" y="76" width="24" height="5" rx="2.5" fill="#5EEAD4"/>
+                            <rect x="48" y="86" width="38" height="8" rx="4" fill="white"/>
+                            <rect x="108" y="68" width="58" height="36" rx="6" fill="#334155"/>
+                            <rect x="116" y="76" width="24" height="5" rx="2.5" fill="#94A3B8"/>
+                            <rect x="116" y="86" width="34" height="8" rx="4" fill="#CBD5E1"/>
+                            <rect x="176" y="68" width="58" height="36" rx="6" fill="#334155"/>
+                            <rect x="184" y="76" width="24" height="5" rx="2.5" fill="#94A3B8"/>
+                            <rect x="184" y="86" width="30" height="8" rx="4" fill="#CBD5E1"/>
+                            <rect x="40" y="116" width="160" height="16" rx="4" fill="#0F172A"/>
+                            <circle cx="50" cy="124" r="3" fill="#34989E"/>
+                            <rect x="60" y="122" width="85" height="4" rx="2" fill="#94A3B8"/>
+                            <rect x="40" y="140" width="160" height="16" rx="4" fill="#0F172A"/>
+                            <circle cx="50" cy="148" r="3" fill="#F59E0B"/>
+                            <rect x="60" y="146" width="70" height="4" rx="2" fill="#94A3B8"/>
+                            <g transform="translate(205, 102)">
+                                <path d="M46 6L84 22V54C84 80.5 67.8 104.2 46 112C24.2 104.2 8 80.5 8 54V22L46 6Z" fill="#34989E" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M32 58L42 68L62 46" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="relative z-10 text-xs text-slate-400 border-t border-slate-700/80 pt-4 flex items-center justify-between">
+                        <span>RMUTP Business Admin</span>
+                        <span>v2.4 Secure</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 p-6 sm:p-10 md:p-12 flex flex-col justify-center">
+                    <div class="w-full max-w-md mx-auto">
+                        <div class="mb-3">
+                            <span class="font-eng inline-block bg-slate-800 text-white text-xs font-bold tracking-widest uppercase px-3.5 py-1 rounded-md shadow-xs">
+                                STAFF PORTAL
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                            เข้าสู่ระบบเจ้าหน้าที่
+                        </h2>
+                        <p class="text-slate-500 text-sm sm:text-base mt-1 mb-7">
+                            สำหรับเจ้าหน้าที่ฝ่ายอาคารงานและสถานที่
+                        </p>
+
+                        <form id="staffLoginForm" onsubmit="handleStaffLogin(event)" class="space-y-5">
+                            <div>
+                                <label for="staffId" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                    อีเมลมหาวิทยาลัย <span class="text-brand-teal font-eng">(@rmutp.ac.th)</span>
+                                </label>
+                                <div class="input-pill flex items-center bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 transition-all">
+                                    <svg class="w-5 h-5 text-slate-400 mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <input type="email" id="staffId" required placeholder="เช่น staff.bus@rmutp.ac.th" 
+                                        class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="staffPassword" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                    รหัสผ่าน (Password)
+                                </label>
+                                <div class="input-pill flex items-center bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 transition-all">
+                                    <svg class="w-5 h-5 text-slate-400 mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                    </svg>
+                                    <input type="password" id="staffPassword" required placeholder="กรอกรหัสผ่านเจ้าหน้าที่" 
+                                        class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base focus:outline-none">
+                                    <button type="button" onclick="togglePassword('staffPassword', this)" class="text-slate-400 hover:text-slate-600 focus:outline-none ml-2" aria-label="แสดงรหัสผ่าน">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+                                    <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-brand-teal focus:ring-brand-teal">
+                                    <span>จดจำการเข้าสู่ระบบ</span>
+                                </label>
+                                <button type="button" onclick="openModal('adminHelpModal')" class="text-brand-teal hover:text-brand-tealDark font-medium transition-colors cursor-pointer">
+                                    ลืมรหัสผ่าน / ติดต่อผู้ดูแลระบบ
+                                </button>
+                            </div>
+
+                            <button type="submit" 
+                                class="w-full py-3.5 px-6 bg-slate-800 hover:bg-brand-teal active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-md transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                                </svg>
+                                <span>เข้าสู่ระบบ</span>
+                            </button>
+                        </form>
+
+                        <div class="mt-7 p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-start gap-3">
+                            <svg class="w-5 h-5 text-brand-teal shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                เพื่อความปลอดภัยของข้อมูลระบบหลังบ้าน บัญชีเจ้าหน้าที่ต้องได้รับการอนุมัติสิทธิ์จากฝ่ายเทคโนโลยีสารสนเทศ คณะบริหารธุรกิจ เท่านั้น
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="demoSuccessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-100 text-center transform transition-all">
+            <div id="modalBadgeIcon" class="w-16 h-16 rounded-2xl bg-brand-tealLight text-brand-teal flex items-center justify-center mx-auto mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <span id="modalRoleTag" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-tealLight text-brand-teal mb-2">
+                STAFF PORTAL
+            </span>
+            <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-slate-900">
+                เข้าสู่ระบบสำเร็จ!
+            </h3>
+            <p id="modalDesc" class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                ยินดีต้อนรับเข้าสู่ระบบรับแจ้งและติดตามสถานะปัญหาซ่อมแซมภายในคณะบริหารธุรกิจ
+            </p>
+            <div class="mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200/70 text-left text-sm space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">บัญชีผู้ใช้งาน</span>
+                    <span id="modalAccountValue" class="font-semibold text-slate-800"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">สถานะสิทธิ์</span>
+                    <span id="modalRoleValue" class="font-semibold text-brand-teal"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">หน้าถัดไป</span>
+                    <span id="modalNextScreen" class="font-medium text-slate-700"></span>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                <button onclick="closeModal('demoSuccessModal'); switchView('view-role');" 
+                    class="w-full py-3 px-5 bg-brand-teal hover:bg-brand-tealDark text-white font-semibold rounded-full shadow-teal-btn transition-all cursor-pointer">
+                    กลับสู่หน้าเลือกบทบาท
+                </button>
+                <button onclick="closeModal('demoSuccessModal')" 
+                    class="w-full sm:w-auto py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-full transition-all cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-brand-tealLight text-brand-teal flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">รีเซ็ตรหัสผ่านผู้ใช้งาน</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">กรอกอีเมลสถาบันของคุณเพื่อรับลิงก์ตั้งรหัสผ่านใหม่</p>
+            <input type="email" id="resetEmailInput" placeholder="example@rmutp.ac.th" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 focus:outline-none focus:border-brand-teal">
+            <div class="flex gap-2">
+                <button onclick="closeModal('forgotModal')" class="w-1/2 py-2.5 rounded-full bg-slate-100 text-slate-700 text-sm font-medium cursor-pointer">ยกเลิก</button>
+                <button onclick="sendResetLink()" class="w-1/2 py-2.5 rounded-full bg-brand-teal text-white text-sm font-semibold cursor-pointer">ส่งลิงก์</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminHelpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-800 text-white flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">ติดต่อผู้ดูแลระบบคณะฯ</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                กรณีเจ้าหน้าที่ลืมรหัสผ่านหรือบัญชีถูกล็อก กรุณาติดต่อฝ่ายเทคโนโลยีสารสนเทศ อาคารคณะบริหารธุรกิจ ชั้น 2 หรือโทรภายใน <strong>1234</strong>
+            </p>
+            <button onclick="closeModal('adminHelpModal')" class="mt-5 w-full py-2.5 rounded-full bg-slate-800 hover:bg-brand-teal text-white text-sm font-semibold transition-colors cursor-pointer">
+                รับทราบ
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-sm px-5 py-3 rounded-full shadow-lg flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+        <span id="toastMessage">ข้อความแจ้งเตือน</span>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        function switchView(targetId) {
+            const views = ['view-role', 'view-user-login', 'view-staff-login'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === targetId) {
+                    el.classList.remove('view-hidden');
+                    el.classList.add('view-active');
+                } else {
+                    el.classList.remove('view-active');
+                    el.classList.add('view-hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.classList.add('text-brand-teal');
+            } else {
+                input.type = 'password';
+                btn.classList.remove('text-brand-teal');
+            }
+        }
+
+        // ตรวจสอบรูปแบบอีเมล (ต้องมี @ และโดเมนที่ถูกต้อง)
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // ล็อกอินผู้ใช้งาน -> บังคับรูปแบบอีเมลเท่านั้น
+        function handleUserLogin(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('userEmail');
+            const emailVal = emailInput.value.trim();
+
+            if (!isValidEmail(emailVal)) {
+                showToast('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น example@rmutp.ac.th)');
+                emailInput.focus();
+                return;
+            }
+
+            localStorage.setItem('rmutp_username', emailVal);
+            window.location.href = 'user-dashboard.html';
+        }
+
+        // ล็อกอินเจ้าหน้าที่ -> บังคับรูปแบบอีเมลเท่านั้น
+        function handleStaffLogin(e) {
+            e.preventDefault();
+            const staffInput = document.getElementById('staffId');
+            const staffVal = staffInput.value.trim();
+
+            if (!isValidEmail(staffVal)) {
+                showToast('กรุณากรอกรูปแบบอีเมลเจ้าหน้าที่ให้ถูกต้อง (เช่น staff.bus@rmutp.ac.th)');
+                staffInput.focus();
+                return;
+            }
+
+            localStorage.setItem('rmutp_staff', staffVal);
+            showDemoSuccess({
+                tag: 'STAFF PORTAL',
+                title: 'เข้าสู่ระบบเจ้าหน้าที่สำเร็จ!',
+                desc: 'ยินดีต้อนรับเข้าสู่ระบบรับแจ้งและติดตามสถานะปัญหาซ่อมแซมภายในคณะบริหารธุรกิจ',
+                account: staffVal,
+                role: 'เจ้าหน้าที่ / ผู้ดูแลระบบ',
+                nextScreen: 'ระบบหลังบ้านสำหรับอัปเดตสถานะคำร้อง',
+                isStaff: true
+            });
+        }
+
+        function showDemoSuccess({ tag, title, desc, account, role, nextScreen, isStaff }) {
+            const modal = document.getElementById('demoSuccessModal');
+            const badgeIcon = document.getElementById('modalBadgeIcon');
+            const roleTag = document.getElementById('modalRoleTag');
+
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('modalAccountValue').textContent = account;
+            document.getElementById('modalRoleValue').textContent = role;
+            document.getElementById('modalNextScreen').textContent = nextScreen;
+            roleTag.textContent = tag;
+
+            if (isStaff) {
+                badgeIcon.className = 'w-16 h-16 rounded-2xl bg-slate-800 text-teal-300 flex items-center justify-center mx-auto mb-5';
+                roleTag.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-white mb-2';
+            } else {
+                badgeIcon.className = 'w-16 h-16 rounded-2xl bg-brand-tealLight text-brand-teal flex items-center justify-center mx-auto mb-5';
+                roleTag.className = 'inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-tealLight text-brand-teal mb-2';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function sendResetLink() {
+            closeModal('forgotModal');
+            showToast('ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจัดการงานสำหรับเจ้าหน้าที่ - คณะบริหารธุรกิจ มทร.พระนคร</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="logo.jpg">
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #ffffff;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* แถบเมนูซ้ายมือสไตล์แท็บโค้งยื่นเข้ามาในพื้นที่สีขาวตามแบบในรูปที่ 2-4 */
+    .sidebar-btn {
+      position: relative;
+      width: calc(100% - 14px);
+      margin-left: 14px;
+      padding: 0.85rem 1.25rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 1rem;
+      border-top-left-radius: 9999px;
+      border-bottom-left-radius: 9999px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-btn.active {
+      background-color: #ffffff;
+      color: #1e293b;
+      box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .sidebar-btn:not(.active) {
+      color: #ffffff;
+    }
+
+    .sidebar-btn:not(.active):hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== Top Header Bar ==================== -->
+  <header class="bg-[#34989E] h-[84px] flex items-center justify-between px-6 sm:px-8 sticky top-0 z-40">
+    
+    <!-- ฝั่งซ้าย: โลโก้ + ชื่อหน้าปัจจุบัน -->
+    <div class="flex items-center gap-6 sm:gap-10">
+      <a href="#" onclick="switchStaffView('details'); return false;" class="flex items-center justify-center hover:opacity-90 transition-opacity" title="หน้าแรกเจ้าหน้าที่">
+        <svg class="w-12 h-12 text-white" viewBox="0 0 64 64" fill="none">
+          <path d="M12 29L32 13L52 29V50C52 51.6569 50.6569 53 49 53H15C13.3431 53 12 51.6569 12 50V29Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M19 30L32 19.5L45 30V48H19V30Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity="0.7"/>
+          <path d="M32 43.5C32 43.5 23.5 38.2 23.5 32.8C23.5 30.2 25.5 28.3 28 28.3C29.7 28.3 31.2 29.2 32 30.6C32.8 29.2 34.3 28.3 36 28.3C38.5 28.3 40.5 30.2 40.5 32.8C40.5 38.2 32 43.5 32 43.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+
+      <h1 id="header-page-title" class="text-xl sm:text-2xl font-bold text-white tracking-wide">
+        รายละเอียดปัญหา
+      </h1>
+    </div>
+
+    <!-- ฝั่งขวา: โปรไฟล์เจ้าหน้าที่ (ไอคอนรูปคนพร้อมค้อนสีเหลือง) + Dropdown -->
+    <!-- ฝั่งขวา: โปรไฟล์เจ้าหน้าที่ + Dropdown สีขาวแบบเดียวกับหน้าผู้ใช้งาน -->
+    <div class="relative" id="staff-profile-container">
+      <button onclick="toggleStaffDropdown()" class="flex items-center gap-3 focus:outline-none cursor-pointer">
+        <!-- ไอคอนวงกลมเจ้าหน้าที่พร้อมค้อนสีเหลือง -->
+        <div class="relative w-12 h-12 rounded-full border-2 border-white bg-[#34989E] flex items-center justify-center">
+          <svg class="w-10 h-10 text-white translate-y-1" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.2"/>
+            <path d="M4 20.5C4 16.8 7.5 14.5 12 14.5C16.5 14.5 20 16.8 20 20.5"/>
+          </svg>
+          <div class="absolute -bottom-1 -right-1 w-6 h-6 flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#F6BA53] drop-shadow-xs" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- แคปซูลชื่อเจ้าหน้าที่คนนั้นๆ -->
+        <div class="bg-white text-slate-900 font-semibold text-sm px-5 py-1.5 rounded-full shadow-sm min-w-[125px] max-w-[200px] truncate text-center">
+          <span id="display-staff-name">เจ้าหน้าที่</span>
+        </div>
+
+        <!-- ลูกศรลง -->
+        <svg id="staff-dropdown-arrow" class="w-4 h-4 text-white transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <!-- Dropdown สีขาวเหมือนฝั่งผู้ใช้งาน (ไม่มีเมนูแก้ไขโปรไฟล์) -->
+      <div id="staff-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-50 fade-in">
+        <div class="px-4 py-2 border-b border-slate-100">
+          <p class="text-xs text-slate-400">เข้าสู่ระบบในฐานะ</p>
+          <p class="text-sm font-semibold text-slate-700 truncate" id="dropdown-staff-name">เจ้าหน้าที่</p>
+        </div>
+        <a href="#" onclick="switchStaffView('history'); toggleStaffDropdown(); return false;" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[#34989E]">
+          ประวัติการทำงาน
+        </a>
+        <button onclick="staffLogout()" class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Layout หลัก: แถบเมนูซ้าย + พื้นที่เนื้อหาขวา ==================== -->
+  <div class="flex-1 flex flex-col md:flex-row">
+    
+    <!-- Sidebar ซ้ายมือสีเขียวน้ำทะเล -->
+    <aside class="w-full md:w-[220px] bg-[#34989E] pt-6 pb-8 shrink-0 flex flex-row md:flex-col gap-2 overflow-x-auto">
+      <button id="nav-details" onclick="switchStaffView('details')" class="sidebar-btn active whitespace-nowrap">
+        รายละเอียดปัญหา
+      </button>
+      <button id="nav-update" onclick="switchStaffView('update')" class="sidebar-btn whitespace-nowrap leading-snug">
+        อัปเดตสถานะ<br class="hidden md:inline">ซ่อมบำรุง
+      </button>
+      <button id="nav-history" onclick="switchStaffView('history')" class="sidebar-btn whitespace-nowrap">
+        ประวัติการทำงาน
+      </button>
+    </aside>
+
+    <!-- พื้นที่แสดงผลฝั่งขวา -->
+    <main class="flex-1 bg-white p-6 sm:p-8 overflow-y-auto">
+
+      <!-- =====================================================================
+           หน้า 1 (หน้าแรกหลังล็อกอิน): รายละเอียดปัญหา (ฟอร์แมตตามรูปที่ 2)
+           ===================================================================== -->
+      <section id="view-details" class="fade-in max-w-5xl mx-auto">
+        
+        <!-- ตาราง/รายการงานที่ได้รับมอบหมาย (Accordion Format) -->
+        <div id="assigned-tasks-container" class="border-t border-slate-300 divide-y divide-slate-300">
+          
+          <!-- Template แถวรายการงาน (เมื่อเชื่อมต่อ Backend ให้วนลูปสร้างโครงสร้างนี้) -->
+          <div class="task-row">
+            <!-- แถบหัวข้อรายการ (คลิกเพื่อพับ/กางรายละเอียด) -->
+            <div onclick="toggleTaskAccordion('detail-panel-1', 'icon-bar-1', 'icon-up-1')" class="flex items-center justify-between py-4 px-4 sm:px-6 hover:bg-slate-50 cursor-pointer transition-colors">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full items-center">
+                <span class="text-base sm:text-lg font-medium text-slate-900" data-field="issue-title">[ชื่อหัวข้อปัญหาที่ได้รับมอบหมาย]</span>
+                <span class="text-sm sm:text-base font-mono text-slate-700" data-field="issue-code">[รหัสใบแจ้งซ่อม]</span>
+              </div>
+              <!-- ไอคอน 3 ขีด (Hamburger) -->
+              <div id="icon-bar-1" class="text-slate-300 shrink-0 ml-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- กล่องรายละเอียดแบบกางออก (Accordion Body ตามรูปที่ 2) -->
+            <div id="detail-panel-1" class="bg-[#EFEFEF] border-t border-slate-300 grid grid-cols-1 lg:grid-cols-12">
+              
+              <!-- คอลัมน์ซ้าย: หมายเลขห้องเรียน -->
+              <div class="lg:col-span-3 p-6 border-b lg:border-b-0 lg:border-r border-slate-300 flex flex-col items-center justify-start text-center">
+                <span class="text-sm font-bold text-slate-900">หมายเลขห้องเรียน</span>
+                <span class="text-base text-slate-700 mt-3" data-field="room-number">[เลขห้อง / สถานที่]</span>
+              </div>
+
+              <!-- คอลัมน์กลาง: รายละเอียด และ วันที่แจ้ง -->
+              <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-slate-300 flex flex-col justify-start">
+                <div>
+                  <span class="text-sm font-bold text-slate-900 block">รายละเอียด</span>
+                  <p class="text-sm text-slate-700 mt-1.5 leading-relaxed" data-field="issue-description">
+                    [รายละเอียดอาการเสียที่ผู้ใช้งานแจ้งเข้ามา]
+                  </p>
+                </div>
+                <div class="mt-5">
+                  <span class="text-sm font-bold text-slate-900 block">วันที่แจ้ง</span>
+                  <span class="text-sm text-slate-700 mt-1 block" data-field="report-date">[วว-ดด-ปปปป]</span>
+                </div>
+              </div>
+
+              <!-- คอลัมน์ขวา: รูปภาพที่ผู้ใช้งานส่งเข้ามา (เลื่อนดูภาพถัดไปได้) + ปุ่มอัปเดตสถานะ -->
+              <div class="lg:col-span-5 p-6 relative flex flex-col justify-between">
+                
+                <!-- ปุ่มพับเก็บกล่องรายละเอียด (ลูกศรชี้ขึ้นมุมขวาบน) -->
+                <button type="button" onclick="toggleTaskAccordion('detail-panel-1', 'icon-bar-1', 'icon-up-1')" class="self-end text-slate-400 hover:text-slate-700 mb-2 cursor-pointer" title="ย่อรายละเอียด">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                  </svg>
+                </button>
+
+                <!-- ส่วนแสดงรูปภาพ + ลูกศรเลื่อนซ้าย-ขวา -->
+                <div class="flex items-center justify-center gap-3 my-1">
+                  <!-- ลูกศรดูภาพก่อนหน้า -->
+                  <button type="button" onclick="changeUserPhoto(-1)" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="ภาพก่อนหน้า">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                  </button>
+
+                  <!-- กรอบรูปภาพที่ผู้ใช้งานส่งมา (Placeholder Format) -->
+                  <div class="w-44 h-44 sm:w-48 sm:h-48 bg-white border-2 border-[#8B5CF6]/40 rounded-md flex flex-col items-center justify-center overflow-hidden relative">
+                    <img id="user-issue-photo" src="" alt="รูปภาพประกอบการแจ้งเหตุ" class="hidden w-full h-full object-cover">
+                    <div id="user-photo-placeholder" class="text-center p-4 text-slate-400">
+                      <svg class="w-10 h-10 mx-auto mb-1 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                      </svg>
+                      <span class="text-xs block">[รูปภาพที่ผู้แจ้งส่งมา]</span>
+                      <span id="photo-counter" class="text-[11px] text-slate-400 mt-0.5 block">ภาพที่ 1 / 1</span>
+                    </div>
+                  </div>
+
+                  <!-- ลูกศรดูภาพถัดไป -->
+                  <button type="button" onclick="changeUserPhoto(1)" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="ภาพถัดไป">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- ปุ่ม "อัพเดทสถานะ" สีเหลืองส้มมุมขวาล่าง -> คลิกแล้วเด้งไปหน้าอัปเดตสถานะ (รูปที่ 3) -->
+                <div class="flex justify-end mt-4">
+                  <button type="button" onclick="goToUpdateStatus('[รหัสใบแจ้งซ่อม]')" class="bg-[#F6BA53] hover:bg-[#e5a840] active:scale-[0.98] text-white font-semibold text-sm px-6 py-2.5 rounded-full shadow-sm transition-all cursor-pointer">
+                    อัพเดทสถานะ
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- =====================================================================
+           หน้า 2: อัปเดตสถานะซ่อมบำรุง (ฟอร์แมตตามรูปที่ 3)
+           ===================================================================== -->
+      <section id="view-update" class="hidden fade-in max-w-4xl mx-auto">
+        
+        <!-- กล่องพื้นหลังสีเทาอ่อนขอบมนตามรูปที่ 3 -->
+        <div class="bg-[#EFEFEF] rounded-[28px] p-6 sm:p-10 relative">
+          
+          <!-- แถวบน: แคปซูลรหัสใบแจ้งซ่อม + Stepper ความคืบหน้า 3 ขั้นตอน -->
+          <div class="flex flex-col lg:flex-row items-center justify-between gap-6 mb-10">
+            
+            <!-- แคปซูลสีขาวแสดงรหัสใบแจ้งซ่อม -->
+            <div class="bg-white rounded-full px-8 py-2.5 shadow-2xs min-w-[200px] text-center">
+              <span id="update-ticket-id" class="text-lg font-bold text-slate-900 font-mono">
+                [รหัสใบแจ้งซ่อม]
+              </span>
+            </div>
+
+            <!-- Stepper: รับเรื่อง -> กำลังดำเนินการ -> เสร็จสิ้น -->
+            <div class="flex items-center w-full max-w-md justify-between relative">
+              <!-- เส้นเชื่อมพื้นหลัง -->
+              <div class="absolute top-5 left-8 right-8 h-2 bg-slate-300 rounded-full z-0"></div>
+              <!-- เส้นเชื่อมความคืบหน้าสีเหลือง -->
+              <div id="stepper-progress-bar" class="absolute top-5 left-8 w-1/2 h-2 bg-[#F6BA53] rounded-full z-0 transition-all duration-300"></div>
+
+              <!-- ขั้นที่ 1: รับเรื่อง -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full bg-[#F6BA53] text-white flex items-center justify-center shadow-xs">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 mt-2">รับเรื่อง</span>
+              </div>
+
+              <!-- ขั้นที่ 2: กำลังดำเนินการ -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div id="step-2-circle" class="w-10 h-10 rounded-full bg-[#F6BA53] text-white flex items-center justify-center shadow-xs">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 mt-2">กำลังดำเนินการ</span>
+              </div>
+
+              <!-- ขั้นที่ 3: เสร็จสิ้น -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div id="step-3-circle" class="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center shadow-xs transition-colors duration-300">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 mt-2">เสร็จสิ้น</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- แถวกลาง: ช่องอัปโหลดรูปภาพผลงาน 3 ช่อง ตามแบบในรูปที่ 3 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-2xl mx-auto">
+            
+            <!-- ช่องรูปที่ 1 -->
+            <div onclick="document.getElementById('work-photo-1').click()" class="bg-white rounded-3xl p-4 aspect-square flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-[#34989E] transition-all overflow-hidden relative group">
+              <div id="work-box-1" class="w-full h-full border-2 border-slate-500 rounded-2xl flex flex-col items-center justify-center text-slate-500">
+                <svg class="w-16 h-16 stroke-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-5 4 4 3-3 6 6M14 7h.01M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h7m4 2l3-3m0 0l3 3m-3-3v8"/>
+                </svg>
+              </div>
+              <img id="work-preview-1" src="" alt="Preview 1" class="hidden w-full h-full object-cover rounded-2xl">
+              <input type="file" id="work-photo-1" accept="image/*" class="hidden" onchange="previewWorkPhoto(event, 1)">
+            </div>
+
+            <!-- ช่องรูปที่ 2 -->
+            <div onclick="document.getElementById('work-photo-2').click()" class="bg-white rounded-3xl p-4 aspect-square flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-[#34989E] transition-all overflow-hidden relative group">
+              <div id="work-box-2" class="w-full h-full border-2 border-slate-500 rounded-2xl flex flex-col items-center justify-center text-slate-500">
+                <svg class="w-16 h-16 stroke-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-5 4 4 3-3 6 6M14 7h.01M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h7m4 2l3-3m0 0l3 3m-3-3v8"/>
+                </svg>
+              </div>
+              <img id="work-preview-2" src="" alt="Preview 2" class="hidden w-full h-full object-cover rounded-2xl">
+              <input type="file" id="work-photo-2" accept="image/*" class="hidden" onchange="previewWorkPhoto(event, 2)">
+            </div>
+
+            <!-- ช่องรูปที่ 3 -->
+            <div onclick="document.getElementById('work-photo-3').click()" class="bg-white rounded-3xl p-4 aspect-square flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-[#34989E] transition-all overflow-hidden relative group">
+              <div id="work-box-3" class="w-full h-full border-2 border-slate-500 rounded-2xl flex flex-col items-center justify-center text-slate-500">
+                <svg class="w-16 h-16 stroke-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-5 4 4 3-3 6 6M14 7h.01M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h7m4 2l3-3m0 0l3 3m-3-3v8"/>
+                </svg>
+              </div>
+              <img id="work-preview-3" src="" alt="Preview 3" class="hidden w-full h-full object-cover rounded-2xl">
+              <input type="file" id="work-photo-3" accept="image/*" class="hidden" onchange="previewWorkPhoto(event, 3)">
+            </div>
+
+          </div>
+
+          <!-- ปุ่ม "อัพโหลดรูปภาพ" สีเขียวตรงกลาง -->
+          <div class="flex justify-center mt-6">
+            <button type="button" onclick="triggerNextPhotoUpload()" class="bg-[#7ED957] hover:bg-[#6ec648] active:scale-[0.98] text-white font-semibold text-base px-8 py-2.5 rounded-full shadow-xs transition-all cursor-pointer">
+              อัพโหลดรูปภาพ
+            </button>
+          </div>
+
+          <!-- ปุ่ม "เสร็จสิ้น" สีเหลืองส้มมุมขวาล่าง -->
+          <div class="flex justify-end mt-6">
+            <button type="button" onclick="completeMaintenanceTask()" class="bg-[#F6BA53] hover:bg-[#e5a840] active:scale-[0.98] text-white font-semibold text-base px-9 py-2.5 rounded-full shadow-sm transition-all cursor-pointer">
+              เสร็จสิ้น
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- =====================================================================
+           หน้า 3: ประวัติการทำงาน (ฟอร์แมตตามรูปที่ 4 - ไม่มีข้อมูลตัวอย่าง)
+           ===================================================================== -->
+      <section id="view-history" class="hidden fade-in max-w-5xl mx-auto">
+        
+        <div class="bg-[#EFEFEF] rounded-t-[24px] p-6 sm:p-8 min-h-[420px]">
+          
+          <!-- หัวตาราง 4 คอลัมน์ตามรูปที่ 4 -->
+          <div class="grid grid-cols-12 gap-2 pb-4 border-b border-slate-400 text-sm sm:text-base font-bold text-slate-900 px-2">
+            <div class="col-span-4">รายการ</div>
+            <div class="col-span-3 text-center">หมายเลขการแจ้ง</div>
+            <div class="col-span-2 text-center">วันที่แจ้ง</div>
+            <div class="col-span-2 text-center">วันที่เสร็จสิ้น</div>
+            <div class="col-span-1"></div>
+          </div>
+
+          <!-- รายการประวัติการทำงาน (Template Row Format) -->
+          <div id="history-list-container" class="divide-y divide-slate-400">
+            
+            <!-- แถวรายการประวัติ (โครงสร้างพร้อมกางดูรายละเอียดและผลประเมินดาว) -->
+            <div class="history-row py-4 px-2">
+              <div onclick="toggleHistoryDetail('hist-detail-1', 'hist-icon-1')" class="grid grid-cols-12 gap-2 items-center cursor-pointer hover:bg-white/40 rounded-lg py-1 transition-colors">
+                <div class="col-span-4 text-sm sm:text-base font-medium text-slate-900" data-field="history-title">
+                  [ชื่อรายการที่ซ่อมเสร็จสิ้น]
+                </div>
+                <div class="col-span-3 text-center text-sm sm:text-base font-mono text-slate-800" data-field="history-code">
+                  [รหัสใบแจ้งซ่อม]
+                </div>
+                <div class="col-span-2 text-center text-xs sm:text-sm text-slate-700" data-field="history-start-date">
+                  [วว-ดด-ปปปป]
+                </div>
+                <div class="col-span-2 text-center text-xs sm:text-sm text-slate-700" data-field="history-end-date">
+                  [วว-ดด-ปปปป]
+                </div>
+                <div class="col-span-1 flex justify-end text-slate-400">
+                  <!-- สัญลักษณ์กากบาท / สามขีดสำหรับเปิด-ปิดรายละเอียด -->
+                  <span id="hist-icon-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- ส่วนรายละเอียดเพิ่มเติม + ผลการประเมินความพึงพอใจ 5 ดาว + ข้อเสนอแนะ (ตามรูปที่ 4) -->
+              <div id="hist-detail-1" class="mt-3 pt-3 pl-2 pr-4 space-y-3 text-sm text-slate-900">
+                <div>
+                  <p class="font-bold">รายละเอียดปัญหา</p>
+                  <p class="text-slate-700 mt-0.5" data-field="history-location">สถานที่ : [อาคาร / ชั้น / ห้อง]</p>
+                </div>
+
+                <hr class="border-slate-400 max-w-md">
+
+                <div>
+                  <p class="font-bold">ผลการประเมินจากผู้ใช้</p>
+                  <div class="flex flex-wrap items-center gap-3 mt-1.5">
+                    <span class="text-slate-800">คะแนนความพึงพอใจ</span>
+                    <!-- ไอคอนดาว 5 ดวง -->
+                    <div class="flex items-center gap-1 text-[#F6BA53]" data-field="rating-stars">
+                      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <span class="font-bold text-slate-900 ml-1" data-field="rating-score">0.0</span>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="font-bold mb-1.5">ข้อเสนอแนะ/ความคิดเห็น</p>
+                  <div class="w-full max-w-lg min-h-[84px] bg-white border border-slate-700 rounded-2xl p-3.5 text-slate-700" data-field="user-feedback">
+                    <!-- พื้นที่แสดงข้อความข้อเสนอแนะจากผู้ใช้งาน -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 z-50 fade-in">
+    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toast-message">อัปเดตสถานะเรียบร้อยแล้ว</span>
+  </div>
+
+  <script>
+    // สลับหน้าจอฝั่งเจ้าหน้าที่ (รายละเอียดปัญหา / อัปเดตสถานะซ่อมบำรุง / ประวัติการทำงาน)
+    function switchStaffView(viewName) {
+      const views = ['details', 'update', 'history'];
+      const titles = {
+        details: 'รายละเอียดปัญหา',
+        update: 'อัปเดตสถานะซ่อมบำรุง',
+        history: 'ประวัติการทำงาน'
+      };
+
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`nav-${v}`).classList.remove('active');
+      });
+
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      document.getElementById(`nav-${viewName}`).classList.add('active');
+      document.getElementById('header-page-title').textContent = titles[viewName];
+    }
+
+    // พับ/กางกล่องรายละเอียดปัญหา (หน้า 1)
+    function toggleTaskAccordion(panelId, barIconId) {
+      const panel = document.getElementById(panelId);
+      panel.classList.toggle('hidden');
+    }
+
+    // สลับดูรูปภาพถัดไปที่ผู้ใช้งานส่งเข้ามา (โครงสร้างพร้อมรับ Array รูปภาพจาก Backend)
+    let userPhotos = []; // ใส่ URL รูปภาพจากฐานข้อมูลลงใน Array นี้
+    let currentPhotoIdx = 0;
+
+    function changeUserPhoto(step) {
+      if (userPhotos.length === 0) {
+        showToast('ยังไม่มีรูปภาพเพิ่มเติมจากผู้แจ้ง');
+        return;
+      }
+      currentPhotoIdx = (currentPhotoIdx + step + userPhotos.length) % userPhotos.length;
+      const imgEl = document.getElementById('user-issue-photo');
+      imgEl.src = userPhotos[currentPhotoIdx];
+      imgEl.classList.remove('hidden');
+      document.getElementById('user-photo-placeholder').classList.add('hidden');
+    }
+
+    // กดปุ่ม "อัพเดทสถานะ" จากหน้ารายละเอียด -> เด้งไปหน้าอัปเดตสถานะซ่อมบำรุง (รูปที่ 3)
+    function goToUpdateStatus(ticketCode) {
+      document.getElementById('update-ticket-id').textContent = ticketCode;
+      // รีเซ็ต Stepper ให้อยู่ที่ "กำลังดำเนินการ"
+      document.getElementById('stepper-progress-bar').style.width = '50%';
+      document.getElementById('step-3-circle').classList.remove('bg-[#F6BA53]');
+      document.getElementById('step-3-circle').classList.add('bg-slate-300');
+      switchStaffView('update');
+    }
+
+    // แสดงตัวอย่างรูปภาพที่ช่างอัปโหลด (ช่อง 1, 2, 3)
+    function previewWorkPhoto(event, slotNumber) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById(`work-box-${slotNumber}`).classList.add('hidden');
+        const previewImg = document.getElementById(`work-preview-${slotNumber}`);
+        previewImg.src = e.target.result;
+        previewImg.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ปุ่ม "อัพโหลดรูปภาพ" สีเขียว (เลือกอัปโหลดลงช่องที่ยังว่างอยู่)
+    function triggerNextPhotoUpload() {
+      for (let i = 1; i <= 3; i++) {
+        const input = document.getElementById(`work-photo-${i}`);
+        if (!input.files || input.files.length === 0) {
+          input.click();
+          return;
+        }
+      }
+      document.getElementById('work-photo-1').click();
+    }
+
+    // กดปุ่ม "เสร็จสิ้น" -> เปลี่ยนสถานะจากกำลังดำเนินการเป็นเสร็จสิ้น
+    function completeMaintenanceTask() {
+      document.getElementById('stepper-progress-bar').style.width = 'calc(100% - 4rem)';
+      const step3 = document.getElementById('step-3-circle');
+      step3.classList.remove('bg-slate-300');
+      step3.classList.add('bg-[#F6BA53]');
+
+      showToast('อัปเดตสถานะเป็น "เสร็จสิ้น" เรียบร้อยแล้ว');
+    }
+
+    // พับ/กางรายละเอียดในหน้าประวัติการทำงาน (รูปที่ 4)
+    function toggleHistoryDetail(detailId, iconId) {
+      const detail = document.getElementById(detailId);
+      const iconSpan = document.getElementById(iconId);
+      detail.classList.toggle('hidden');
+
+      if (detail.classList.contains('hidden')) {
+        iconSpan.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>`;
+      } else {
+        iconSpan.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>`;
+      }
+    }
+
+    // Dropdown โปรไฟล์เจ้าหน้าที่
+    function toggleStaffDropdown() {
+      document.getElementById('staff-dropdown').classList.toggle('hidden');
+      document.getElementById('staff-dropdown-arrow').classList.toggle('rotate-180');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#staff-profile-container')) {
+        document.getElementById('staff-dropdown').classList.add('hidden');
+        document.getElementById('staff-dropdown-arrow').classList.remove('rotate-180');
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function staffLogout() {
+      window.location.href = 'index.html';
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const savedStaff = urlParams.get('staff') || localStorage.getItem('rmutp_staff_name') || 'เจ้าหน้าที่';
+      document.getElementById('display-staff-name').textContent = savedStaff;
+      document.getElementById('dropdown-staff-name').textContent = savedStaff;
+    });
+
+    function staffLogout() {
+      localStorage.removeItem('rmutp_staff_name');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

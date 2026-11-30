@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งปัญหา</title>
+    <link rel="icon" type="image/png" href="image/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- เมนูด้านบน -->
+    <header class="navbar">
+        <div class="nav-left">
+            <nav class="nav-links">
+                <a href="user-dashboard.html">หน้าแรก</a>
+                <a href="report.html" class="active">แจ้งปัญหา</a>
+                <a href="status.html">ติดตามสถานะ</a>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <div class="user-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="user-badge" id="nav-username">
+                username
+            </div>
+            <i class="fa-solid fa-chevron-down dropdown-icon" id="profileDropdownBtn"></i>
+
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="historyreport.html" class="dropdown-item">
+                <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการแจ้ง
+            </a>
+            <a href="index.html" class="dropdown-item">
+                <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+            </a>
+        </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="main-container">
+        <form id="reportForm" class="form-card">
+            <div class="form-header">
+                <h2>แบบฟอร์มแจ้งปัญหา</h2>
+                <div class="location-group">
+                    <label for="location">สถานที่ที่พบปัญหา <i class="fa-regular fa-bell bell-icon"></i></label>
+                    <input type="text" id="location" name="location" required placeholder="กรุณาระบุสถานที่ที่พบปัญหา เช่น อาคาร 2 ห้อง 2307">
+                </div>
+            </div>
+
+            <!-- ช่องกรอกรายละเอียดปัญหา -->
+            <div class="form-group">
+                <label for="details">รายละเอียดปัญหา</label>
+                <textarea id="details" name="details" rows="6" required placeholder="กรุณาระบุรายละเอียดปัญหาที่พบ เช่น คอมพิวเตอร์ชำรุด"></textarea>
+            </div>
+
+            <!-- แนบรูปภาพหลักฐาน -->
+            <div class="form-group">
+                <label>แนบรูปภาพหลักฐาน</label>
+                <div class="image-upload-container">
+                    <label class="upload-box">
+                        <input type="file" id="imageInput1" accept="image/*" hidden>
+                        <i class="fa-regular fa-image"></i>
+                    </label>
+                    <label class="upload-box">
+                        <input type="file" accept="image/*" hidden>
+                        <i class="fa-regular fa-image"></i>
+                    </label>
+                    <label class="upload-box">
+                        <input type="file" accept="image/*" hidden>
+                        <i class="fa-regular fa-image"></i>
+                    </label>
+                </div>
+            </div>
+
+            <!-- ปุ่มส่งข้อมูล -->
+            <button type="submit" class="submit-btn">
+                ส่งข้อมูล <i class="fa-regular fa-paper-plane"></i>
+            </button>
+        </form>
+    </main>
+
+    <script src="script.js"></script>   
+
+</body>
+</html>

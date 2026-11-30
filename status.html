@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดตามสถานะ - ระบบแจ้งปัญหา</title>
+    <link rel="icon" type="image/png" href="image/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="status.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- เมนูด้านบน -->
+    <header class="navbar">
+        <div class="nav-left">
+            <nav class="nav-links">
+                <a href="user-dashboard.html">หน้าแรก</a>
+                <a href="report.html">แจ้งปัญหา</a>
+                <a href="status.html" class="active">ติดตามสถานะ</a>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <div class="user-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="user-badge">
+                username
+            </div>
+            <i class="fa-solid fa-chevron-down dropdown-icon" id="profileDropdownBtn"></i>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="historyreport.html" class="dropdown-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการแจ้ง
+                </a>
+                <a href="index.html" class="dropdown-item">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลักหน้าติดตามสถานะ -->
+    <main class="main-container">
+        <div class="status-container">
+            <h2 class="page-title">สถานะปัญหา</h2>
+
+            <!-- แถบแสดงขั้นตอนสถานะ -->
+            <div class="stepper-wrapper">
+                <div class="stepper-item" id="step-1">
+                    <div class="step-counter">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="step-name">รับเรื่อง</div>
+                </div>
+                
+                <div class="stepper-item" id="step-2">
+                    <div class="step-counter">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="step-name">กำลังดำเนินการ</div>
+                </div>
+                
+                <div class="stepper-item" id="step-3">
+                    <div class="step-counter">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="step-name">เสร็จสิ้น</div>
+                </div>
+            </div>
+
+            <!-- ส่วนรายละเอียดปัญหาและรูปภาพ (แสดงได้สูงสุด 3 รูป) -->
+            <div class="issue-detail-section">
+                <div class="detail-left">
+                    <label class="detail-label">รายละเอียดปัญหา</label>
+                    <input type="text" id="display-ticket-id" class="status-input readonly-field" readonly placeholder="ยังไม่มีรายการแจ้งปัญหา">
+                    <textarea id="display-details" class="status-textarea readonly-field" rows="4" readonly placeholder="คุณยังไม่มีประวัติการแจ้งปัญหาในระบบ"></textarea>
+                </div>
+
+                <div class="detail-right">
+                    <div id="display-images-container" class="issue-images-grid"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>   
+</body>
+</html>
